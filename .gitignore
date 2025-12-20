@@ -1,0 +1,82 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual environments
+venv/
+env/
+ENV/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Project specific
+codigos/                           # Pasta com códigos antigos/obsoletos
+resultados_teste/
+testes_automaticos/
+testes_rapidos/
+testes_*
+resultados_experimentos/
+logs/
+*.txt
+*.png
+*.jpg
+*.jpeg
+
+# CSV files (geral)
+*.csv
+
+# Keep only specific test results
+!resultados_teste/README.md
+!visualizacoes/README.md
+
+# Resultados experimentos: ignorar tudo exceto resumos por combinação
+# Ignorar tudo dentro do diretório
+resultados_experimentos_completo/*
+# Mas permitir os diretórios necessários
+!resultados_experimentos_completo/exp_simples_completo/
+!resultados_experimentos_completo/exp_powerlaw_completo/
+# Ignorar tudo dentro desses diretórios
+resultados_experimentos_completo/exp_simples_completo/*
+resultados_experimentos_completo/exp_powerlaw_completo/*
+# Mas permitir apenas os arquivos de resumo por combinação
+!resultados_experimentos_completo/exp_simples_completo/resumo_por_combinacao_geral.csv
+!resultados_experimentos_completo/exp_powerlaw_completo/resumo_por_combinacao_geral.csv
+
+# Backup files
+backup_codigos_antigos/
+
+# Temporary files
+*.tmp
+*.temp
+
+# Arquivos e diretórios específicos
+docs/
+*.tar.xz
+
