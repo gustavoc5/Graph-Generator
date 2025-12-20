@@ -34,6 +34,9 @@ Gerador/
 │   ├── comandos_todos_python.sh   # Apenas execução Python
 │   ├── concatenar_resultados.sh  # Script de concatenação de resultados
 │   └── README.md
+├── resultados/                    # Resultados dos experimentos
+│   ├── exp_convencional/         # Resultados do experimento convencional
+│   └── exp_powerlaw/             # Resultados do experimento power-law
 ├── requirements.txt
 ├── environment.yml
 └── README.md
