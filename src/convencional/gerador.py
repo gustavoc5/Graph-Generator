@@ -461,28 +461,43 @@ def geraGrafoDirigido(numV, numA):
     
     return list(arestas_set)
 
-
 def geraMultigrafo(numV, numA, dirigido=False):
     """Gera multigrafo simples ou dirigido."""
     arestas = []
-    
-    # Gera arestas normais
+
+    # Gera as primeiras numA - 1 arestas
     while len(arestas) < numA - 1:
         u = random.randint(0, numV - 1)
         v = random.randint(0, numV - 1)
+
         if u != v:
             if dirigido:
                 aresta = (u, v)
             else:
                 aresta = (min(u, v), max(u, v))
+
             arestas.append(aresta)
-    
-    # Garante que há pelo menos uma aresta múltipla
+
+    # Garante pelo menos uma aresta múltipla
     if len(set(arestas)) == len(arestas):
         aresta_existente = random.choice(arestas)
         arestas.append(aresta_existente)
-    
+
+    # Completa a quantidade de arestas solicitada
+    while len(arestas) < numA:
+        u = random.randint(0, numV - 1)
+        v = random.randint(0, numV - 1)
+
+        if u != v:
+            if dirigido:
+                aresta = (u, v)
+            else:
+                aresta = (min(u, v), max(u, v))
+
+            arestas.append(aresta)
+
     return arestas
+    
 
 
 def geraPseudografo(numV, numA, dirigido=False):
