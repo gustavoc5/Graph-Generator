@@ -45,7 +45,7 @@ def verGrafo(matriz, nomeArq):
 
             elif cell > 0:
                 edges.append((i, j))
-                weights.append(cell)
+                weights.append(cell if cell > 1 else "")
 
     # Criar o grafo no igraph
     g = Graph(directed=dirigido)
