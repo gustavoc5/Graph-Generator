@@ -138,8 +138,11 @@ def alocaArestasBalanceado(numA, numC, minArestas, maxArestas):
     """Aloca arestas de forma balanceada entre componentes."""
     resto = numA % numC
     arest = numA // numC
-    arestasComp = [arest] * numC
-    arestasComp[0] += resto
+
+    arestasComp = [
+        arest + (1 if i < resto else 0)
+        for i in range(numC)
+    ]
     
     # Valida se é possível
     for i in range(numC):
