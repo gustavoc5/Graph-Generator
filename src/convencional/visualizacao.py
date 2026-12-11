@@ -2,9 +2,14 @@
 # -*- coding: utf-8 -*-
 import numpy as np
 from igraph import Graph, plot
+from pathlib import Path
+
 
 
 def verGrafo(matriz, nomeArq):
+    pasta = Path(__file__).resolve().parents[2] / "plots"
+    pasta.mkdir(parents=True, exist_ok=True)
+
     n = len(matriz)
 
     # Detectar se é dirigido
@@ -52,5 +57,5 @@ def verGrafo(matriz, nomeArq):
         edge_arrow_size=0.8,
         vertex_label_size=14,
         edge_label=g.es["label"],
-        target=f"../plots/{nomeArq}.png",
+        target=str(pasta / f"{nomeArq}.png"),
     )

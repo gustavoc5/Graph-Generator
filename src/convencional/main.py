@@ -8,6 +8,7 @@ from utils import (
     escreveMatrizParaArquivo,
 )
 from visualizacao import verGrafo
+from pathlib import Path
 from constants import TIPOS_GRAFOS, GERACAO, DENSIDADE, PESO_MIN_PADRAO, PESO_MAX_PADRAO
 import random
 import math
@@ -81,7 +82,10 @@ def main():
         
         for i, dataset in enumerate(datasets):
             nomeArq = f"{TIPOS_GRAFOS[tipo]}-{GERACAO[fator][0]}-{numV}-{numA}-{seed}-{i+1}-{numComp}"
-            arq = f"../plots/{nomeArq}.txt"
+            pasta = Path(__file__).resolve().parents[2] / "plots"
+            pasta.mkdir(parents=True, exist_ok=True)
+
+            arq = str(pasta / f"{nomeArq}.txt")
 
             if valorado:
                 matriz = criaMatrizAdjacenciasValorada(dataset, numV, tipo, minPeso, maxPeso)
