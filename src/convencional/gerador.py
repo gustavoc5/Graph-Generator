@@ -94,12 +94,14 @@ def alocaVertices(numV, numC, fator):
     """
     verticesComp = [0] * numC
     
-    if fator == 2:  # Balanceado: distribuição o mais uniforme possível
+    if fator == 2:
         resto = numV % numC
         vert = numV // numC
-        verticesComp = [vert] * numC
-        # Adiciona o resto na primeira componente para manter balanceamento
-        verticesComp[0] += resto
+
+        verticesComp = [
+            vert + (1 if i < resto else 0)
+            for i in range(numC)
+        ]
     else:  # Aleatório (fator=0) ou Parcialmente Balanceado (fator=1)
         for _ in range(numV):
             component = random.randint(0, numC - 1)
