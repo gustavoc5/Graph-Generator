@@ -188,22 +188,16 @@ def criaListaAdjacencias(matriz):
 
 def criaMatrizAdjacencias(arestas, numV, tipo):
     """Cria matriz de adjacências preservando arestas múltiplas e laços."""
-    matriz = np.array([[0] * numV for _ in range(numV)])
-    
-    # Conta as ocorrências de cada aresta
-    from collections import defaultdict
-    arestas_count = defaultdict(int)
-    
+    matriz = np.zeros((numV, numV), dtype=int)
+
     for u, v in arestas:
-        arestas_count[(u, v)] += 1
-    
-    # Aplica as arestas na matriz
-    for (u, v), count in arestas_count.items():
-        matriz[u][v] = count
-        # Para grafos não dirigidos, adiciona na direção oposta
+        matriz[u][v] += 1
+
+        # Espelha as arestas dos grafos não dirigidos,
+        # sem contabilizar os laços duas vezes.
         if tipo in [0, 20, 30] and u != v:
-            matriz[v][u] = count
-    
+            matriz[v][u] += 1
+
     return matriz
 
 
