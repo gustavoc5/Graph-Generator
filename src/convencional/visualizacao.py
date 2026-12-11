@@ -29,13 +29,20 @@ def verGrafo(matriz, nomeArq):
     # Construir listas de arestas e pesos
     edges = []
     weights = []
+
     for i in range(n):
-        for j in range(n):
+        # Grafos dirigidos: percorre toda a matriz
+        # Grafos não dirigidos: percorre apenas o triângulo superior
+        inicio = 0 if dirigido else i
+
+        for j in range(inicio, n):
             cell = matriz[i][j]
+
             if isinstance(cell, list):
                 for peso in cell:
                     edges.append((i, j))
                     weights.append(peso)
+
             elif cell > 0:
                 edges.append((i, j))
                 weights.append(cell)
