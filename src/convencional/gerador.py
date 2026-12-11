@@ -496,32 +496,43 @@ def geraMultigrafo(numV, numA, dirigido=False):
 
             arestas.append(aresta)
 
-    return arestas
-    
-
-
 def geraPseudografo(numV, numA, dirigido=False):
     """Gera pseudografo simples ou dirigido."""
     arestas = []
     loop = False
-    
-    # Gera arestas normais
+
+    # Gera as primeiras numA - 1 arestas
     while len(arestas) < numA - 1:
         u = random.randint(0, numV - 1)
         v = random.randint(0, numV - 1)
+
         if dirigido:
             aresta = (u, v)
         else:
             aresta = (min(u, v), max(u, v))
+
         arestas.append(aresta)
+
         if u == v:
             loop = True
-    
+
     # Garante que há pelo menos um laço
     if not loop:
         u = random.randint(0, numV - 1)
         arestas.append((u, u))
-    
+
+    # Completa a quantidade de arestas solicitada
+    while len(arestas) < numA:
+        u = random.randint(0, numV - 1)
+        v = random.randint(0, numV - 1)
+
+        if dirigido:
+            aresta = (u, v)
+        else:
+            aresta = (min(u, v), max(u, v))
+
+        arestas.append(aresta)
+
     return arestas
 
 
