@@ -113,7 +113,7 @@ def main():
                 print("Densidade: indefinida.")
 
             escreveMatrizParaArquivo(matriz, listaAdj, arq, numV, numA, seed, i + 1)
-            verGrafo(matriz, nomeArq)
+            verGrafo(matriz, nomeArq, tipo, valorado)
 
         if input("\nDigite 'y' para gerar novamente, qualquer outra tecla para sair: ").strip().lower() != "y":
             break
