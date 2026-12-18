@@ -323,6 +323,25 @@ def constroiComponentes(verticesComp, arestasComp, tipo, numV):
     
     return arestas
 
+def contaComponentes(numV, arestas):
+    pais = list(range(numV))
+
+    def raiz(v):
+        while pais[v] != v:
+            pais[v] = pais[pais[v]]
+            v = pais[v]
+        return v
+
+    componentes = numV
+
+    for u, v in arestas:
+        ru, rv = raiz(u), raiz(v)
+
+        if ru != rv:
+            pais[ru] = rv
+            componentes -= 1
+
+    return componentes
 
 def geraComponente(tipo, numV, numA, numC, fator):
     """
@@ -391,7 +410,7 @@ def geraComponente(tipo, numV, numA, numC, fator):
         try:
             arestas = constroiComponentes(verticesComp, arestasComp, tipo, numV)
             # Validação: verifica se número de arestas geradas corresponde ao solicitado
-            if len(arestas) != numA:
+            if len(arestas) != numA or contaComponentes(numV, arestas) != numC:
                 tentativas += 1
                 continue
             return arestas
@@ -541,7 +560,7 @@ def geraDataset(tipo, numV, numA, seed, n, numC, fator, medir_tempo=False):
     random.seed(seed)
     datasets = []
     
-    if numC > 1:
+    if numC >= 1:
         # Geração com múltiplas componentes
         tentativas = 0
         while len(datasets) != n and tentativas < MAX_TENTATIVAS:
