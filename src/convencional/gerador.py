@@ -476,7 +476,7 @@ def geraMultigrafo(numV, numA, dirigido=False):
     """Gera multigrafo simples ou dirigido."""
     arestas = []
 
-    # Gera as primeiras numA - 1 arestas
+    # Gera numA - 1 arestas
     while len(arestas) < numA - 1:
         u = random.randint(0, numV - 1)
         v = random.randint(0, numV - 1)
@@ -488,6 +488,12 @@ def geraMultigrafo(numV, numA, dirigido=False):
                 aresta = (min(u, v), max(u, v))
 
             arestas.append(aresta)
+
+    # Adiciona uma aresta paralela, garantindo
+    # a característica de multigrafo
+    arestas.append(random.choice(arestas))
+
+    return arestas
 
     # Garante pelo menos uma aresta múltipla
     if len(set(arestas)) == len(arestas):
