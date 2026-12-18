@@ -215,9 +215,10 @@ def criaMatrizAdjacenciasValorada(arestas, numV, tipo, minPeso, maxPeso):
 def escreveMatrizParaArquivo(matriz, listaAdj, nomeArq, numV, numA, seed, n):
     with open(nomeArq, "w") as arquivo:
         arquivo.write(f"numV: {numV}, numA: {numA}, seed: {seed}, n: {n}\n")
+
         for linha in matriz:
             linha_formatada = " ".join(map(str, linha))
             arquivo.write(f"{linha_formatada}\n")
-        arquivo.write(f"{matriz}\n")
+
         for vertice, adjacencias in listaAdj.items():
             arquivo.write(f"{vertice}: {adjacencias}\n")
