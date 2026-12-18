@@ -14,59 +14,51 @@ from exceptions import (
 )
 from utils import tipoGrafo, compConexas
 
-
 def verificaAresta(tipo, numV, numC):
-    """
-    Verifica se os parâmetros de arestas são válidos para o tipo de grafo especificado.
-    
-    Calcula os limites mínimo e máximo de arestas baseado no tipo de grafo:
-    - Simples (0): Arestas únicas, sem laços
-    - Digrafo (1): Arestas direcionadas
-    - Multigrafo (20/21): Arestas múltiplas permitidas
-    - Pseudografo (30/31): Laços permitidos
-    
-    Args:
-        tipo (int): Tipo do grafo (0, 1, 20, 21, 30, 31)
-        numV (int): Número de vértices
-        numC (int): Número de componentes conexas
-    
-    Returns:
-        tuple: (minimo, maximo) - Limites de arestas válidas
-        
-    Raises:
-        ComponentesInvalidasError: Se numV < numC
-        ParametrosInvalidosError: Se tipo de grafo é inválido
-    
-    Example:
-        >>> verificaAresta(0, 10, 2)
-        (7, 28)  # Para grafo simples com 10 vértices e 2 componentes
-    """
-    # Validação básica: deve ter vértices suficientes para as componentes
-    if numV - (numC - 1) <= 0:
-        raise ComponentesInvalidasError(
-            f"Número de vértices ({numV}) insuficiente para {numC} componentes conexas"
+    """Calcula os limites válidos de arestas para o grafo."""
+
+    if tipo not in (0, 1, 20, 21, 30, 31):
+        raise ParametrosInvalidosError(
+            "Tipo de grafo inválido."
         )
 
-    # Vértices efetivos (considerando componentes)
-    vertices_efetivos = numV - (numC - 1)
-    
-    # Estratégia baseada no tipo de grafo
-    if tipo == 0:  # Simples: sem laços, sem arestas múltiplas
-        minimo = vertices_efetivos - 1  # Árvore mínima
-        maximo = (vertices_efetivos * (vertices_efetivos - 1)) / 2  # Grafo completo
-    elif tipo == 1:  # Digrafo: direcionado, sem laços
-        minimo = vertices_efetivos - 1  # Árvore direcionada mínima
-        maximo = vertices_efetivos * (vertices_efetivos - 1)  # Grafo direcionado completo
-    elif "2" in str(tipo):  # Multigrafo: arestas múltiplas permitidas
-        minimo = vertices_efetivos  # Mínimo para garantir conectividade
-        maximo = math.inf  # Sem limite superior
-    elif "3" in str(tipo):  # Pseudografo: laços permitidos
-        minimo = vertices_efetivos  # Mínimo para garantir conectividade
-        maximo = math.inf  # Sem limite superior
+    if numV < 1:
+        raise ParametrosInvalidosError(
+            "O número de vértices deve ser positivo."
+        )
+
+    if not 0 <= numC <= numV:
+        raise ComponentesInvalidasError(
+            "Número de componentes inválido."
+        )
+
+    minimo = numV - numC if numC > 0 else 0
+
+    vertices_efetivos = (
+        numV - numC + 1 if numC > 0 else numV
+    )
+
+    if tipo == 0:
+        return minimo, (
+            vertices_efetivos * (vertices_efetivos - 1) // 2
+        )
+
+    elif tipo == 1:
+        return minimo, (
+            vertices_efetivos * (vertices_efetivos - 1)
+        )
+
+    elif tipo in (20, 21):
+        if vertices_efetivos < 2:
+            raise ParametrosInvalidosError(
+                "Um multigrafo sem laços precisa de pelo menos "
+                "dois vértices na mesma componente."
+            )
+
+        return max(2, minimo + 1), math.inf
+
     else:
-        raise ParametrosInvalidosError(f"Tipo de grafo inválido: {tipo}")
-    
-    return minimo, maximo
+        return minimo + 1, math.inf
 
 
 def alocaVertices(numV, numC, fator):

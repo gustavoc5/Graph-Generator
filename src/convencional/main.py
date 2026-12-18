@@ -49,15 +49,26 @@ def main():
         elif tipo == 31:
             g_max = numV * (numV - 1) + numV
 
+        lowA = minA
+        highA = None if math.isinf(maxA) else int(maxA)
+
+        if g_max == 0 and densPref in (1, 2):
+            raise ValueError(
+                "Não é possível definir uma preferência de densidade."
+            )
+
         if densPref == 1:
-            lowA = minA
-            highA = int(0.2 * g_max)
+            limite = math.floor(0.2 * g_max)
+            highA = limite if highA is None else min(highA, limite)
+
         elif densPref == 2:
-            lowA = int(0.8 * g_max)
-            highA = int(g_max)
-        else:
-            lowA = minA
-            highA = None if math.isinf(maxA) else int(maxA)
+            lowA = max(lowA, math.ceil(0.8 * g_max))
+
+        if highA is not None and lowA > highA:
+            raise ValueError(
+                "A preferência de densidade é incompatível "
+                "com os parâmetros informados."
+            )
 
         if highA is None:
             print(f"\nO número de arestas deve ser ≥ {lowA}.")
@@ -95,8 +106,11 @@ def main():
             listaAdj = criaListaAdjacencias(matriz)
 
             totalArestas = len(dataset)
-            densidade = totalArestas / g_max
-            print(f"Densidade (|E|/g_max): {densidade:.3f}")
+            if g_max > 0:
+                densidade = totalArestas / g_max
+                print(f"Densidade (|E|/g_max): {densidade:.3f}")
+            else:
+                print("Densidade: indefinida.")
 
             escreveMatrizParaArquivo(matriz, listaAdj, arq, numV, numA, seed, i + 1)
             verGrafo(matriz, nomeArq)
