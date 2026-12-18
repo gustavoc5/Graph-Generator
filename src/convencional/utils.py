@@ -155,7 +155,8 @@ def tipoGrafo(matriz):
     dirigido = not (np.transpose(matriz) == matriz).all()
     
     # Passo 3: Classifica baseado nas características encontradas
-    if dirigido and multipla and laco:
+    # Passo 3: Classifica baseado nas características encontradas
+    if dirigido and laco:
         tipo = 31  # Pseudografo-Dirigido
     elif dirigido and multipla:
         tipo = 21  # Multigrafo-Dirigido
@@ -167,7 +168,7 @@ def tipoGrafo(matriz):
         tipo = 20  # Multigrafo
     else:
         tipo = 0   # Simples
-    
+
     return tipo
 
 def criaListaAdjacencias(matriz):
