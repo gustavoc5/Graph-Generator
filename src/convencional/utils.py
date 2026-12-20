@@ -155,7 +155,8 @@ def tipoGrafo(matriz):
     dirigido = not (np.transpose(matriz) == matriz).all()
     
     # Passo 3: Classifica baseado nas características encontradas
-    if dirigido and multipla and laco:
+    # Passo 3: Classifica baseado nas características encontradas
+    if dirigido and laco:
         tipo = 31  # Pseudografo-Dirigido
     elif dirigido and multipla:
         tipo = 21  # Multigrafo-Dirigido
@@ -167,7 +168,7 @@ def tipoGrafo(matriz):
         tipo = 20  # Multigrafo
     else:
         tipo = 0   # Simples
-    
+
     return tipo
 
 def criaListaAdjacencias(matriz):
@@ -188,22 +189,16 @@ def criaListaAdjacencias(matriz):
 
 def criaMatrizAdjacencias(arestas, numV, tipo):
     """Cria matriz de adjacências preservando arestas múltiplas e laços."""
-    matriz = np.array([[0] * numV for _ in range(numV)])
-    
-    # Conta as ocorrências de cada aresta
-    from collections import defaultdict
-    arestas_count = defaultdict(int)
-    
+    matriz = np.zeros((numV, numV), dtype=int)
+
     for u, v in arestas:
-        arestas_count[(u, v)] += 1
-    
-    # Aplica as arestas na matriz
-    for (u, v), count in arestas_count.items():
-        matriz[u][v] = count
-        # Para grafos não dirigidos, adiciona na direção oposta
+        matriz[u][v] += 1
+
+        # Espelha as arestas dos grafos não dirigidos,
+        # sem contabilizar os laços duas vezes.
         if tipo in [0, 20, 30] and u != v:
-            matriz[v][u] = count
-    
+            matriz[v][u] += 1
+
     return matriz
 
 
@@ -220,9 +215,10 @@ def criaMatrizAdjacenciasValorada(arestas, numV, tipo, minPeso, maxPeso):
 def escreveMatrizParaArquivo(matriz, listaAdj, nomeArq, numV, numA, seed, n):
     with open(nomeArq, "w") as arquivo:
         arquivo.write(f"numV: {numV}, numA: {numA}, seed: {seed}, n: {n}\n")
+
         for linha in matriz:
             linha_formatada = " ".join(map(str, linha))
             arquivo.write(f"{linha_formatada}\n")
-        arquivo.write(f"{matriz}\n")
+
         for vertice, adjacencias in listaAdj.items():
             arquivo.write(f"{vertice}: {adjacencias}\n")

@@ -2,55 +2,62 @@
 # -*- coding: utf-8 -*-
 import numpy as np
 from igraph import Graph, plot
+from pathlib import Path
 
 
-def verGrafo(matriz, nomeArq):
+
+def verGrafo(matriz, nomeArq, tipo, valorado):
+    pasta = Path(__file__).resolve().parents[2] / "plots"
+    pasta.mkdir(parents=True, exist_ok=True)
+
     n = len(matriz)
+    dirigido = tipo in (1, 21, 31)
 
-    # Detectar se é dirigido
-    dirigido = False
-    for i in range(n):
-        for j in range(n):
-            c_ij = matriz[i][j]
-            c_ji = matriz[j][i]
-            cnt_ij = len(c_ij) if isinstance(c_ij, list) else c_ij
-            cnt_ji = len(c_ji) if isinstance(c_ji, list) else c_ji
-            if cnt_ij != cnt_ji:
-                dirigido = True
-                break
-        if dirigido:
-            break
-
-    # Construir listas de arestas e pesos
     edges = []
     weights = []
+    edge_labels = []
+
     for i in range(n):
-        for j in range(n):
+        inicio = 0 if dirigido else i
+
+        for j in range(inicio, n):
             cell = matriz[i][j]
+
             if isinstance(cell, list):
                 for peso in cell:
                     edges.append((i, j))
                     weights.append(peso)
-            elif cell > 0:
-                edges.append((i, j))
-                weights.append(cell)
+                    edge_labels.append(str(peso) if valorado else "")
 
-    # Criar o grafo no igraph
+            elif cell > 0:
+                multiplicidade = (
+                    int(cell)
+                    if tipo in (20, 21, 30, 31) and not valorado
+                    else 1
+                )
+
+                for _ in range(multiplicidade):
+                    edges.append((i, j))
+                    weights.append(cell if valorado else 1)
+                    edge_labels.append(str(cell) if valorado else "")
+
     g = Graph(directed=dirigido)
     g.add_vertices(n)
     g.add_edges(edges)
+
     g.es["weight"] = weights
-    g.es["label"] = weights
+    g.es["label"] = edge_labels
     g.vs["label"] = g.vs.indices
 
-    # Layout e plotagem
-    layout = g.layout("kk")  # Kamada-Kawai
+    layout = g.layout("kk")
+
     plot(
         g,
         bbox=(600, 600),
+        margin=60,
         layout=layout,
         edge_arrow_size=0.8,
         vertex_label_size=14,
-        edge_label=g.es["label"],
-        target=f"../plots/{nomeArq}.png",
+        edge_label=edge_labels,
+        target=str(pasta / f"{nomeArq}.png"),
     )

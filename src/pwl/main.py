@@ -7,6 +7,7 @@ from visualizacao import visualizaGrafo
 from constants import TIPOS_GRAFOS, GAMMA_MIN, GAMMA_MAX
 import random
 import networkx as nx
+from pathlib import Path
 
 
 def main():
@@ -42,8 +43,13 @@ def main():
     
     # Salvar arquivo TXT com dados do grafo
     nome_tipo = TIPOS_GRAFOS[tipo]
-    nomeArq = f"../plots/{nome_tipo}-PwL-{numV}-{G.number_of_edges()}-{seed}-gamma{gamma:.2f}.txt"
-    
+    pasta = Path(__file__).resolve().parents[2] / "plots"
+    pasta.mkdir(parents=True, exist_ok=True)
+
+    nomeArq = str(
+        pasta / f"{nome_tipo}-PwL-{numV}-{G.number_of_edges()}-{seed}-gamma{gamma:.2f}.txt"
+    )
+
     with open(nomeArq, "w") as arquivo:
         arquivo.write(f"numV: {numV}, numA: {G.number_of_edges()}, gamma: {gamma:.3f}, seed: {seed}\n")
         arquivo.write(f"Tipo solicitado: {tipo} ({nome_tipo})\n")
