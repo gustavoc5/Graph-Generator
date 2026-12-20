@@ -106,82 +106,83 @@ def calculaLimitesArestas(verticesComp, tipo):
     """Calcula limites mínimo e máximo de arestas para cada componente."""
     minArestas = [0] * len(verticesComp)
     maxArestas = [0] * len(verticesComp)
-    
+
     for i, numVertices in enumerate(verticesComp):
-        if tipo == 0:  # Simples
-            minArestas[i] = numVertices - 1
-            maxArestas[i] = (numVertices * (numVertices - 1)) / 2
-        elif tipo == 1:  # Dirigido
-            minArestas[i] = numVertices - 1
+        minArestas[i] = numVertices - 1
+
+        if tipo == 0:
+            maxArestas[i] = numVertices * (numVertices - 1) // 2
+
+        elif tipo == 1:
             maxArestas[i] = numVertices * (numVertices - 1)
-        elif "2" in str(tipo):  # Multigrafo
-            if numVertices == 1:
-                minArestas[i] = 0
-                maxArestas[i] = 0
-            else:
-                minArestas[i] = numVertices
-                maxArestas[i] = math.inf
-        elif "3" in str(tipo):  # Pseudografo
-            minArestas[i] = numVertices
+
+        elif tipo in (20, 21):
+            maxArestas[i] = 0 if numVertices == 1 else math.inf
+
+        elif tipo in (30, 31):
             maxArestas[i] = math.inf
-    
+
     return minArestas, maxArestas
 
 
 def alocaArestasBalanceado(numA, numC, minArestas, maxArestas):
     """Aloca arestas de forma balanceada entre componentes."""
-    resto = numA % numC
-    arest = numA // numC
 
-    arestasComp = [
-        arest + (1 if i < resto else 0)
-        for i in range(numC)
-    ]
-    
-    # Valida se é possível
-    for i in range(numC):
-        if minArestas[i] > arestasComp[i]:
+    if numA < sum(minArestas) or numA > sum(maxArestas):
+        raise ArestasInsuficientesError(
+            "Não é possível distribuir o número de arestas solicitado."
+        )
+
+    arestasComp = minArestas.copy()
+    restantes = numA - sum(arestasComp)
+
+    while restantes > 0:
+        candidatos = [
+            i for i in range(numC)
+            if arestasComp[i] < maxArestas[i]
+        ]
+
+        if not candidatos:
             raise ArestasInsuficientesError(
-                "Não é possível gerar um grafo balanceado com esse número de arestas, considere aumentar"
+                "Não foi possível distribuir todas as arestas."
             )
-        elif maxArestas[i] < arestasComp[i]:
-            raise ArestasInsuficientesError(
-                "Não é possível gerar um grafo balanceado com esse número de arestas, considere diminuir"
-            )
-    
+
+        i = min(candidatos, key=lambda j: arestasComp[j])
+
+        arestasComp[i] += 1
+        restantes -= 1
+
     return arestasComp
-
 
 def alocaArestasAleatorio(numA, numC, minArestas, maxArestas):
     """Aloca arestas de forma aleatória entre componentes."""
     arestasComp = [0] * numC
     arestasRestantes = numA
-    
-    for i in range(numC - 1):
-        if minArestas[i] < maxArestas[i]:
-            try:
-                max_possivel = min(
-                    maxArestas[i],
-                    arestasRestantes - sum(
-                        min(minArestas[j], maxArestas[j])
-                        for j in range(i + 1, numC)
-                    )
-                )
-                arestasComp[i] = random.randint(minArestas[i], int(max_possivel))
-            except ValueError as e:
-                raise ArestasInsuficientesError(
-                    f"Erro ao gerar valor aleatório para arestasComp[{i}]: {e}"
-                )
+
+    if numA < sum(minArestas) or numA > sum(maxArestas):
+        return None
+
+    for i in range(numC):
+        min_possivel = max(
+            minArestas[i],
+            arestasRestantes - sum(maxArestas[i + 1:])
+        )
+
+        max_possivel = min(
+            maxArestas[i],
+            arestasRestantes - sum(minArestas[i + 1:])
+        )
+
+        if min_possivel > max_possivel:
+            return None
+
+        arestasComp[i] = random.randint(
+            int(min_possivel),
+            int(max_possivel)
+        )
+
         arestasRestantes -= arestasComp[i]
-    
-    # Última componente recebe o restante
-    arestasComp[numC - 1] = numA - sum(arestasComp)
-    
-    # Valida última componente
-    if (arestasComp[numC - 1] < minArestas[numC - 1] or 
-        arestasComp[numC - 1] > maxArestas[numC - 1]):
-        return None  # Indica que deve tentar novamente
-    
+
     return arestasComp
 
 
@@ -198,6 +199,8 @@ def constroiComponentes(verticesComp, arestasComp, tipo, numV):
     # Constrói matriz de adjacência
     matriz = np.array([[0] * numV for _ in range(numV)])
     arestas = []
+    tem_laco = False
+    tem_multipla = False
     
     for i in range(numC):
         # Lista de vértices da componente atual
@@ -214,7 +217,9 @@ def constroiComponentes(verticesComp, arestasComp, tipo, numV):
                     matriz[v][u] = 1
                 else:  # Multigrafo/Pseudografo: pode ter múltiplas
                     matriz[u][v] += 1
-                    matriz[v][u] += 1
+
+                    if u != v:
+                        matriz[v][u] += 1
             else:  # Grafo dirigido
                 arestas.append((u, v))
                 if tipo == 1:  # Digrafo: máximo 1 aresta
@@ -227,20 +232,32 @@ def constroiComponentes(verticesComp, arestasComp, tipo, numV):
         tentativas_aresta = 0
         arestas_adicionadas = 0
         
-        # Para pseudografos, garante pelo menos alguns loops
-        loops_adicionados = 0
-        if tipo in TIPOS_PSEUDOGRAFOS:
-            num_loops = min(arestas_necessarias // 3, len(vertices) // 2)  # 1/3 das arestas ou metade dos vértices
-            for _ in range(num_loops):
+        # Garante as características especiais do tipo de grafo
+        if arestas_necessarias > 0:
+
+            if tipo in TIPOS_PSEUDOGRAFOS and not tem_laco:
                 u = random.choice(vertices)
-                if tipo in [0, 20, 30]:  # Grafo não dirigido
-                    arestas.append((u, u))
-                    matriz[u][u] += 1
-                else:  # Grafo dirigido
-                    arestas.append((u, u))
-                    matriz[u][u] += 1
-                loops_adicionados += 1
-            arestas_necessarias -= loops_adicionados
+
+                arestas.append((u, u))
+                matriz[u][u] += 1
+
+                arestas_necessarias -= 1
+                tem_laco = True
+
+            elif tipo in (20, 21) and not tem_multipla:
+                if len(vertices) >= 2:
+                    u, v = vertices[0], vertices[1]
+
+                    if tipo == 20:
+                        arestas.append((min(u, v), max(u, v)))
+                        matriz[u][v] += 1
+                        matriz[v][u] += 1
+                    else:
+                        arestas.append((u, v))
+                        matriz[u][v] += 1
+
+                    arestas_necessarias -= 1
+                    tem_multipla = True
         
         # Limite proporcional ao número de arestas necessárias
         limite_tentativas = MAX_TENTATIVAS * max(1, arestas_necessarias)
@@ -276,45 +293,22 @@ def constroiComponentes(verticesComp, arestasComp, tipo, numV):
                         matriz[u][v] += 1
                     arestas_adicionadas += 1
     
-    # Verificação final: garante que pseudografos tenham loops
+    # Verifica as características especiais sem adicionar novas arestas
     if tipo in TIPOS_PSEUDOGRAFOS:
-        # Verifica se há loops na matriz
-        tem_loops = False
-        for i in range(numV):
-            if matriz[i][i] > 0:
-                tem_loops = True
-                break
-        
-        # Se não há loops, adiciona pelo menos um
-        if not tem_loops:
-            u = random.choice(range(numV))
-            arestas.append((u, u))
-            matriz[u][u] += 1
-    
-    # Verificação final: garante que multigrafos tenham arestas múltiplas
-    if tipo in TIPOS_MULTIGRAFOS and tipo not in TIPOS_PSEUDOGRAFOS:
-        # Verifica se há arestas múltiplas na matriz
-        tem_multiplas = False
-        for i in range(numV):
-            for j in range(numV):
-                if matriz[i][j] > 1:
-                    tem_multiplas = True
-                    break
-            if tem_multiplas:
-                break
-        
-        # Se não há arestas múltiplas, adiciona pelo menos uma
-        if not tem_multiplas:
-            u = random.choice(range(numV))
-            v = random.choice(range(numV))
-            if u != v:  # Não adiciona loop para multigrafos não-pseudografos
-                arestas.append((min(u, v), max(u, v)) if tipo in [0, 20, 30] else (u, v))
-                matriz[u][v] += 1
-                if tipo in [0, 20, 30]:  # Grafo não dirigido
-                    matriz[v][u] += 1
-    
-    return arestas
+        if not tem_laco:
+            raise ArestasInsuficientesError(
+                "Não foi possível gerar um pseudografo com laços."
+            )
 
+    if tipo in (20, 21):
+        if not tem_multipla:
+            raise ArestasInsuficientesError(
+                "Não foi possível gerar um multigrafo com arestas paralelas."
+            )
+
+    return arestas
+        
+    
 def contaComponentes(numV, arestas):
     pais = list(range(numV))
 
@@ -395,8 +389,10 @@ def geraComponente(tipo, numV, numA, numC, fator):
         
         # Passo 4: Ordena se parcialmente balanceado para consistência
         if fator == 1:
-            verticesComp = sorted(verticesComp)
-            arestasComp = sorted(arestasComp)
+            componentes = sorted(zip(verticesComp, arestasComp))
+
+            verticesComp = [v for v, a in componentes]
+            arestasComp = [a for v, a in componentes]
         
         # Passo 5: Constrói as componentes usando stub matching
         try:
