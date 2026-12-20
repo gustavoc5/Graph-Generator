@@ -4,15 +4,27 @@ import random
 import math
 import numpy as np
 import time
-from constants import (
-    TIPOS_DIRIGIDOS, TIPOS_MULTIGRAFOS, TIPOS_PSEUDOGRAFOS,
-    MAX_TENTATIVAS
-)
-from exceptions import (
-    ParametrosInvalidosError, TentativasExcedidasError,
-    ArestasInsuficientesError, ComponentesInvalidasError
-)
-from utils import tipoGrafo, compConexas
+if __package__:
+    from .constants import (
+        TIPOS_DIRIGIDOS, TIPOS_MULTIGRAFOS, TIPOS_PSEUDOGRAFOS,
+        MAX_TENTATIVAS
+    )
+    from .exceptions import (
+        ParametrosInvalidosError, TentativasExcedidasError,
+        ArestasInsuficientesError, ComponentesInvalidasError
+    )
+    from .utils import tipoGrafo, compConexas
+else:
+    from constants import (
+        TIPOS_DIRIGIDOS, TIPOS_MULTIGRAFOS, TIPOS_PSEUDOGRAFOS,
+        MAX_TENTATIVAS
+    )
+    from exceptions import (
+        ParametrosInvalidosError, TentativasExcedidasError,
+        ArestasInsuficientesError, ComponentesInvalidasError
+    )
+    from utils import tipoGrafo, compConexas
+
 
 def verificaAresta(tipo, numV, numC, fator=0):
     """Calcula os limites válidos de arestas para o grafo."""

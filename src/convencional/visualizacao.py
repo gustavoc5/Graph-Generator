@@ -54,6 +54,7 @@ def verGrafo(matriz, nomeArq, tipo, valorado):
     plot(
         g,
         bbox=(600, 600),
+        margin=60,
         layout=layout,
         edge_arrow_size=0.8,
         vertex_label_size=14,

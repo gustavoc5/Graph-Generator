@@ -1,24 +1,42 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-from gerador import geraDataset, verificaAresta
-from utils import (
-    criaMatrizAdjacencias,
-    criaMatrizAdjacenciasValorada,
-    criaListaAdjacencias,
-    escreveMatrizParaArquivo,
-)
-from visualizacao import verGrafo
 from pathlib import Path
-from constants import (
-    TIPOS_GRAFOS,
-    GERACAO,
-    DENSIDADE,
-    PESO_MIN_PADRAO,
-    PESO_MAX_PADRAO,
-)
 import random
 import math
 import sys
+
+if __package__:
+    from .gerador import geraDataset, verificaAresta
+    from .utils import (
+        criaMatrizAdjacencias,
+        criaMatrizAdjacenciasValorada,
+        criaListaAdjacencias,
+        escreveMatrizParaArquivo,
+    )
+    from .visualizacao import verGrafo
+    from .constants import (
+        TIPOS_GRAFOS,
+        GERACAO,
+        DENSIDADE,
+        PESO_MIN_PADRAO,
+        PESO_MAX_PADRAO,
+    )
+else:
+    from gerador import geraDataset, verificaAresta
+    from utils import (
+        criaMatrizAdjacencias,
+        criaMatrizAdjacenciasValorada,
+        criaListaAdjacencias,
+        escreveMatrizParaArquivo,
+    )
+    from visualizacao import verGrafo
+    from constants import (
+        TIPOS_GRAFOS,
+        GERACAO,
+        DENSIDADE,
+        PESO_MIN_PADRAO,
+        PESO_MAX_PADRAO,
+    )
 
 
 def main():
