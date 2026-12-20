@@ -14,7 +14,7 @@ from exceptions import (
 )
 from utils import tipoGrafo, compConexas
 
-def verificaAresta(tipo, numV, numC):
+def verificaAresta(tipo, numV, numC, fator=0):
     """Calcula os limites válidos de arestas para o grafo."""
 
     if tipo not in (0, 1, 20, 21, 30, 31):
@@ -37,6 +37,31 @@ def verificaAresta(tipo, numV, numC):
     vertices_efetivos = (
         numV - numC + 1 if numC > 0 else numV
     )
+
+    # Calcula os limites considerando a distribuição balanceada
+    if fator == 2 and numC > 0:
+        verticesComp = alocaVertices(numV, numC, fator)
+
+        minArestas, maxArestas = calculaLimitesArestas(
+            verticesComp, tipo
+        )
+
+        minimo = sum(minArestas)
+        maximo = sum(maxArestas)
+
+        if tipo in (20, 21):
+            if not any(v >= 2 for v in verticesComp):
+                raise ParametrosInvalidosError(
+                    "Um multigrafo sem laços precisa de pelo menos "
+                    "dois vértices na mesma componente."
+                )
+
+            minimo += 1
+
+        elif tipo in (30, 31):
+            minimo += 1
+
+        return minimo, maximo
 
     if tipo == 0:
         return minimo, (
